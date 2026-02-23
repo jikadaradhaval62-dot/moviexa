@@ -26,13 +26,13 @@ const AppProvider = ({ children }) => {
     [favs]
   );
 
-  const toggleFav = (movieObj) => {
+  const toggleFav = useCallback((movieObj) => {
     setFavs((prev) => {
       const exists = prev.some((m) => m.imdbID === movieObj.imdbID);
       if (exists) return prev.filter((m) => m.imdbID !== movieObj.imdbID);
       return [movieObj, ...prev];
     });
-  };
+  }, []);
 
   const value = useMemo(
     () => ({
