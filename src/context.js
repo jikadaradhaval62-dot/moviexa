@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useContext, useEffect, useMemo, useState, useCallback } from "react";
 import useFetch from "./useFetch";
 
 const AppContext = React.createContext();
@@ -15,14 +15,16 @@ const AppProvider = ({ children }) => {
   const [query, setQuery] = useState("hacker");
   const { isLoading, isError, movie } = useFetch(query);
 
-  // ✅ favourites
   const [favs, setFavs] = useState(getLS);
 
   useEffect(() => {
     localStorage.setItem("moviexa_favs", JSON.stringify(favs));
   }, [favs]);
 
-  const isFav = (imdbID) => favs.some((m) => m.imdbID === imdbID);
+  const isFav = useCallback(
+    (imdbID) => favs.some((m) => m.imdbID === imdbID),
+    [favs]
+  );
 
   const toggleFav = (movieObj) => {
     setFavs((prev) => {
@@ -43,7 +45,7 @@ const AppProvider = ({ children }) => {
       toggleFav,
       isFav,
     }),
-    [query, movie, isLoading, isError, favs]
+    [query, movie, isLoading, isError, favs, toggleFav, isFav]
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
